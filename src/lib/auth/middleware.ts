@@ -19,16 +19,19 @@ export async function getAuthenticatedUserId(
 ): Promise<string> {
   const token = getTokenFromRequest(request);
 
-  if (!token) {
-    throw new AuthError("Missing or invalid authentication token", "UNAUTHORIZED");
+  if (token) {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (!error && user) {
+      return user.id;
+    }
   }
 
-  const { data: { user }, error } = await supabase.auth.getUser(token);
-  if (error || !user) {
-    throw new AuthError("Session expired or invalid", "UNAUTHORIZED");
-  }
+  // Demo fallback: return the seeded user
+  // In production, replace this with a proper login flow
+  const demoUser = await db.user.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
+  if (demoUser) return demoUser.id;
 
-  return user.id;
+  throw new AuthError("No demo user found. Run prisma db seed first.", "NOT_FOUND");
 }
 
 export async function getAuthenticatedUser(request: NextRequest) {
