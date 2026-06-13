@@ -1,0 +1,767 @@
+// ─────────────────────────────────────────────────────────────
+// CareerOS AI — Production Prisma Schema (Supabase PostgreSQL)
+// Target: PostgreSQL 15+ via Supabase
+// ─────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  // extensions = [pgcrypto, citext] // enable when connected to Supabase
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum AuthProvider {
+  GOOGLE
+  GITHUB
+  EMAIL
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum OpportunityTrack {
+  INTERNSHIP
+  GRADUATE_PROGRAM
+  FELLOWSHIP
+  RESEARCH
+  STUDENT_AMBASSADOR
+  HACKATHON
+  COMPETITION
+  SCHOLARSHIP
+  OPEN_SOURCE
+}
+
+enum GeographicZone {
+  USA
+  JAPAN
+  AUSTRALIA
+  GERMANY
+  SINGAPORE
+  EUROPE
+  REMOTE
+}
+
+enum ClosingStatus {
+  GREEN
+  YELLOW
+  RED
+}
+
+enum ApplicationStatus {
+  INTERESTED
+  APPLIED
+  RESUME_SCREENING
+  ONLINE_ASSESSMENT
+  TECHNICAL_INTERVIEW
+  HR_INTERVIEW
+  FINAL_ROUND
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum InterviewStageType {
+  TECHNICAL
+  BEHAVIORAL
+  SYSTEM_DESIGN
+  CODING
+  CASE_STUDY
+  HR
+}
+
+enum ConnectionType {
+  RECRUITER
+  EMPLOYEE
+  ALUMNI
+  MENTOR
+  PEER
+}
+
+enum ReferralStatus {
+  NONE
+  REQUESTED
+  PROVIDED
+  DECLINED
+}
+
+enum AchievementCategory {
+  APPLICATIONS
+  SKILLS
+  NETWORK
+  READINESS
+  STREAK
+  MILESTONE
+  SPECIAL
+}
+
+// ============================================================
+// USER
+// ============================================================
+
+model User {
+  id                    String          @id @default(uuid()) @db.Uuid
+  email                 String          @unique @db.VarChar(320)
+  name                  String          @db.VarChar(128)
+  avatarUrl             String?         @db.VarChar(1024)
+
+  // Auth
+  authProvider          AuthProvider    @default(EMAIL)
+  authProviderId        String?         @db.VarChar(256)
+
+  // Profile
+  university            String?         @db.VarChar(256)
+  major                 String?         @db.VarChar(256)
+  graduationYear        Int?
+  gpa                   Decimal?        @db.Decimal(3, 2)
+  githubUrl             String?         @db.VarChar(1024)
+  linkedinUrl           String?         @db.VarChar(1024)
+  portfolioUrl          String?         @db.VarChar(1024)
+
+  // Resume
+  resumeUrl             String?         @db.VarChar(1024)
+  atsResumeVariants     Json?           @default("[]")
+
+  // Targeting
+  targetDomains         String[]        @default([])
+  targetZones           GeographicZone[]
+  targetCompanyIds      String[]        @default([]) // FK references to Company
+  targetRoles           String[]        @default([])
+
+  // Visa / Immigration
+  visaRequired          Boolean         @default(false)
+  internationalFriendly Boolean         @default(true)
+
+  // Preferences
+  preferredDurationMonths Int[]         @default([])
+  minStipend            Decimal?        @db.Decimal(12, 2)
+  stipendCurrency       String?         @db.VarChar(3) // ISO 4217
+
+  // System
+  onboardingCompleted   Boolean         @default(false)
+  subscriptionTier      SubscriptionTier @default(FREE)
+  dsaProblemsSolved     Int             @default(0)
+  learningStreak        Int             @default(0)
+  lastActiveAt          DateTime?       @default(now())
+
+  // Timestamps
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  // Relations
+  applications          ApplicationTracker[]
+  learningRoadmaps      LearningRoadmap[]
+  skills                SkillTracker[]
+  projectRecommendations ProjectRecommendation[]
+  autoProjects          AutoProjectBuilder[]
+  interviewPreps        InterviewPrep[]
+  networkConnections    NetworkConnection[]
+  achievements          Achievement[]
+  weeklyReports         WeeklyReport[]
+
+  @@index([email])
+  @@index([graduationYear])
+  @@index([targetDomains], type: Gin)
+  @@index([targetZones], type: Gin)
+}
+
+// ============================================================
+// COMPANY
+// ============================================================
+
+model Company {
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String   @unique @db.VarChar(256)
+  slug              String   @unique @db.VarChar(256)
+  description       String? @db.Text
+  logoUrl           String?  @db.VarChar(1024)
+  website           String?  @db.VarChar(1024)
+
+  // Classification
+  industryCategory  String?  @db.VarChar(128)
+  sector            String?  @db.VarChar(128) // Big Tech, Finance, Big4, Robotics, Aerospace, Semiconductor, Japanese, Australian, European
+  headquarters      String?  @db.VarChar(256)
+  regions           GeographicZone[]
+
+  // Hiring intelligence
+  hiringPatterns    Json?    @default("{}") // interview stages, prep strategies, typical timeline
+  interviewStageCount Int    @default(5)
+  typicalOfferTimeline String? @db.VarChar(128)
+  sponsorshipPolicy String?  @db.VarChar(512)
+  skillRequirements Json?    @default("[]") // [{role: String, skills: [{name: String, level: Int}]}]
+
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  opportunities     Opportunity[]
+  applications      ApplicationTracker[]
+  learningRoadmaps  LearningRoadmap[]
+  interviewPreps    InterviewPrep[]
+  networkConnections NetworkConnection[]
+
+  @@index([name])
+  @@index([slug])
+  @@index([industryCategory])
+  @@index([sector])
+  @@index([regions], type: Gin)
+}
+
+// ============================================================
+// OPPORTUNITY
+// ============================================================
+
+model Opportunity {
+  id                  String          @id @default(uuid()) @db.Uuid
+  companyId           String          @db.Uuid
+  title               String          @db.VarChar(512)
+  slug                String          @unique @db.VarChar(512)
+
+  // Classification
+  track               OpportunityTrack
+  domain              String?         @db.VarChar(128)
+  location            String?         @db.VarChar(256)
+  country             String?         @db.VarChar(128)
+  region              GeographicZone
+  isRemote            Boolean         @default(false)
+
+  // Visa
+  visaSponsorship     Boolean         @default(false)
+  internationalFriendly Boolean       @default(false)
+
+  // Compensation
+  stipendMin          Decimal?        @db.Decimal(12, 2)
+  stipendMax          Decimal?        @db.Decimal(12, 2)
+  currency            String?         @db.VarChar(3)
+  stipendPeriod       String?         @db.VarChar(32) // monthly, yearly, total, hourly
+
+  // Duration & Timing
+  durationMonths      Int[]           @default([]) // available durations: e.g., [1, 3, 6, 12]
+  applicationDeadline DateTime
+  startDate           DateTime?
+  announcementDate    DateTime?       // when posting was published
+
+  // Content
+  url                 String          @db.VarChar(2048)
+  description         String? @db.Text
+  requirements        Json?           @default("[]")
+  skillsRequired      String[]        @default([]) // normalized skill names
+  benefits            Json?           @default("[]")
+
+  // System
+  isActive            Boolean         @default(true)
+  isScraped           Boolean         @default(false) // auto-ingested vs manual
+
+  // Match & Risk Engine (computed / updated via cron)
+  matchScore          Decimal?        @db.Decimal(5, 2)   // 0.00 - 100.00
+  closingStatus       ClosingStatus   @default(GREEN)
+  priorityScore       Decimal?        @db.Decimal(5, 2)   // 0.00 - 100.00
+  submissionVelocity  Int?            // applications received (scraped or system-tracked)
+  daysRemaining       Int             @default(0)
+
+  // Timestamps
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  // Relations
+  company             Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications        ApplicationTracker[]
+
+  @@index([companyId])
+  @@index([track])
+  @@index([region])
+  @@index([isActive])
+  @@index([applicationDeadline])
+  @@index([closingStatus])
+  @@index([domain])
+  @@index([skillsRequired], type: Gin)
+  @@index([durationMonths], type: Gin)
+  @@index([visaSponsorship])
+  @@index([internationalFriendly])
+  @@index([matchScore])
+}
+
+// ============================================================
+// APPLICATION TRACKER
+// ============================================================
+
+model ApplicationTracker {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @db.Uuid
+  opportunityId   String            @db.Uuid
+  companyId       String?           @db.Uuid
+
+  // Pipeline
+  status          ApplicationStatus @default(INTERESTED)
+  priority        Int               @default(0) // user-defined: 0-5
+
+  // Resume & Documents
+  resumeVersionId String?           @db.VarChar(256) // references User.atsResumeVariants index
+  coverLetterUrl  String?           @db.VarChar(1024)
+  notes           String? @db.Text
+
+  // Interview Tracking
+  interviewRounds Json?             @default("[]") // [{stage: String, date: DateTime, notes: String, passed: Boolean}]
+  currentRound    Int               @default(0)
+
+  // Dates
+  interestedAt    DateTime          @default(now())
+  appliedAt       DateTime?
+  resumeScreeningAt DateTime?
+  onlineAssessmentAt  DateTime?
+  technicalInterviewAt DateTime?
+  hrInterviewAt   DateTime?
+  finalRoundAt    DateTime?
+  offerReceivedAt DateTime?
+  rejectedAt      DateTime?
+  withdrawnAt     DateTime?
+
+  // Offer Details
+  offerDetails    Json?             @default("{}") // {stipend, location, startDate, deadline, benefits}
+
+  // Timestamps
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Relations
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity     Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  company         Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
+  @@index([companyId])
+  @@index([status])
+  @@index([appliedAt])
+  @@index([offerReceivedAt])
+  @@index([rejectedAt])
+}
+
+// ============================================================
+// LEARNING ROADMAP
+// ============================================================
+
+model LearningRoadmap {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  companyId       String?         @db.Uuid // nullable if not company-specific
+
+  // Metadata
+  title           String          @db.VarChar(256)
+  targetDomain    String?         @db.VarChar(128)
+  targetRole      String?         @db.VarChar(256)
+
+  // Progress
+  totalStages     Int             @default(10)
+  currentStage    Int             @default(0)
+  progress        Decimal         @default(0) @db.Decimal(5, 2) // 0.00 - 100.00
+  isActive        Boolean         @default(true)
+
+  // Timing
+  startedAt       DateTime        @default(now())
+  completedAt     DateTime?
+  estimatedTotalHours Int?        @default(0)
+  actualTotalHours    Decimal?    @default(0) @db.Decimal(8, 2)
+
+  // Timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  stages          StageMilestone[]
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([isActive])
+  @@index([currentStage])
+}
+
+// ============================================================
+// STAGE MILESTONE
+// ============================================================
+
+model StageMilestone {
+  id              String          @id @default(uuid()) @db.Uuid
+  roadmapId       String          @db.Uuid
+
+  // Stage metadata
+  stageNumber     Int             // 1-10
+  title           String          @db.VarChar(256)
+  description     String? @db.Text
+
+  // Content
+  tasks           Json?           @default("[]") // [{title: String, isCompleted: Boolean, estimatedHours: Float}]
+  resources       Json?           @default("[]") // [{title: String, url: String, type: ARTICLE|VIDEO|COURSE|BOOK}]
+  playlistUrls    String[]        @default([])
+  miniProject     Json?           @default("{}") // {title, description, expectedOutput, suggestedTech}
+
+  // Progress
+  completedTaskCount  Int         @default(0)
+  totalTaskCount      Int         @default(0)
+  isCompleted     Boolean         @default(false)
+  completedAt     DateTime?
+  estimatedHours  Int             @default(0)
+  actualHours     Decimal?        @default(0) @db.Decimal(6, 2)
+
+  // Ordering
+  order          Int
+
+  // Timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  roadmap         LearningRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@unique([roadmapId, stageNumber])
+  @@index([roadmapId])
+  @@index([isCompleted])
+  @@index([stageNumber])
+}
+
+// ============================================================
+// SKILL TRACKER
+// ============================================================
+
+model SkillTracker {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @db.Uuid
+
+  // Skill identity
+  skillName           String    @db.VarChar(128)
+  category            String?   @db.VarChar(64) // Language, Framework, Tool, Domain, SoftSkill
+  domain              String?   @db.VarChar(64) // which industrial domain this skill belongs to
+
+  // Proficiency
+  proficiency         Int       @default(0)   // 0-100 current
+  targetProficiency   Int?      @default(80)  // 0-100 goal
+  proficiencyLevel    Int       @default(0)   // 0-5 simplified
+  isVerified          Boolean   @default(false) // verified via project/certification evidence
+
+  // Streak & Investment
+  learningStreak      Int       @default(0)
+  longestStreak       Int       @default(0)
+  lastPracticedAt     DateTime?
+  totalHoursInvested  Decimal   @default(0) @db.Decimal(8, 2)
+  sessionsCompleted   Int       @default(0)
+  resourcesCompleted  Int       @default(0)
+
+  // Status
+  isActive            Boolean   @default(true)
+  isLearning          Boolean   @default(false) // currently in active learning
+
+  // Timestamps
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  // Relations
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillName])
+  @@index([userId])
+  @@index([category])
+  @@index([domain])
+  @@index([isActive])
+  @@index([proficiency])
+}
+
+// ============================================================
+// PROJECT RECOMMENDATION
+// ============================================================
+
+model ProjectRecommendation {
+  id                String         @id @default(uuid()) @db.Uuid
+  userId            String         @db.Uuid
+
+  // Project identity
+  title             String         @db.VarChar(256)
+  description       String? @db.Text
+  domain            String?        @db.VarChar(128)
+  difficulty        DifficultyLevel @default(INTERMEDIATE)
+
+  // Skills alignment
+  skillsAddressed   String[]       @default([])
+  primarySkill      String?        @db.VarChar(128)
+  skillGapReduction Decimal?       @default(50) @db.Decimal(5, 2) // percentage points
+
+  // Effort
+  estimatedHours    Int            @default(20)
+  actualHours       Decimal?       @default(0) @db.Decimal(8, 2)
+
+  // Tracking
+  isCompleted       Boolean        @default(false)
+  projectUrl        String?        @db.VarChar(1024)
+  githubRepoUrl     String?        @db.VarChar(1024)
+  startedAt         DateTime?
+  completedAt       DateTime?
+
+  // Scoring
+  relevanceScore    Decimal?       @db.Decimal(5, 2) // 0-100 how relevant to user's gaps
+  priority          Int            @default(0)       // user-set priority
+
+  // Timestamps
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  // Relations
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  autoProject       AutoProjectBuilder?
+
+  @@index([userId])
+  @@index([domain])
+  @@index([difficulty])
+  @@index([isCompleted])
+  @@index([skillsAddressed], type: Gin)
+}
+
+// ============================================================
+// AUTO PROJECT BUILDER
+// ============================================================
+
+model AutoProjectBuilder {
+  id                  String          @id @default(uuid()) @db.Uuid
+  recommendationId    String?         @unique @db.Uuid
+  userId              String          @db.Uuid
+
+  // Architecture
+  title               String          @db.VarChar(256)
+  architectureMap     Json?           @default("{}")  // system diagram nodes/edges
+  codeFolders         Json?           @default("[]")  // folder structure plan
+  techStack           String[]        @default([])
+
+  // Plan
+  executionPlan       Json?           @default("[]") // [{step: Int, title: String, description: String, estimatedHours: Float}]
+  currentStep         Int             @default(0)
+  totalSteps          Int             @default(0)
+  estimatedHours      Int             @default(0)
+  actualHours         Decimal?        @default(0) @db.Decimal(8, 2)
+
+  // Status
+  status              ProjectStatus   @default(DRAFT)
+  githubRepoUrl       String?         @db.VarChar(1024)
+  deploymentUrl       String?         @db.VarChar(1024)
+
+  // Timestamps
+  startedAt           DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  // Relations
+  recommendation      ProjectRecommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([recommendationId])
+}
+
+// ============================================================
+// INTERVIEW PREP
+// ============================================================
+
+model InterviewPrep {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @db.Uuid
+  companyId       String?           @db.Uuid
+  opportunityId   String?           @db.Uuid
+
+  // Stage
+  stageType       InterviewStageType
+  roundNumber     Int               @default(1) // which round in the pipeline
+
+  // Content
+  questions       Json?             @default("[]") // [{question: String, answer: String, hints: String[]}]
+  topics          String[]          @default([])
+  notes           String? @db.Text
+  mockRecordUrl   String?           @db.VarChar(1024)
+
+  // Confidence
+  confidence      Int               @default(0) // 0-100
+  questionsAttempted Int            @default(0)
+  questionsTotal  Int               @default(0)
+
+  // Schedule
+  isCompleted     Boolean           @default(false)
+  scheduledAt     DateTime?
+  completedAt     DateTime?
+
+  // Timestamps
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Relations
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([opportunityId])
+  @@index([stageType])
+  @@index([isCompleted])
+  @@index([scheduledAt])
+}
+
+// ============================================================
+// NETWORK CONNECTION
+// ============================================================
+
+model NetworkConnection {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  companyId       String?         @db.Uuid
+
+  // Contact info
+  name            String          @db.VarChar(256)
+  title           String?         @db.VarChar(256)
+  email           String?         @db.VarChar(320)
+  linkedinUrl     String?         @db.VarChar(1024)
+  notes           String? @db.Text
+
+  // Classification
+  connectionType  ConnectionType
+  referralStatus  ReferralStatus  @default(NONE)
+  isStarred       Boolean         @default(false)
+
+  // Interaction
+  lastContactedAt DateTime?
+  contactFrequencyDays Int?       @default(30) // suggested re-contact interval
+
+  // Timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, name, companyId])
+  @@index([userId])
+  @@index([companyId])
+  @@index([connectionType])
+  @@index([referralStatus])
+  @@index([lastContactedAt])
+}
+
+// ============================================================
+// ACHIEVEMENT
+// ============================================================
+
+model Achievement {
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @db.Uuid
+
+  // Identity
+  title           String              @db.VarChar(256)
+  description     String? @db.Text
+  badgeUrl        String?             @db.VarChar(1024)
+  category        AchievementCategory
+
+  // Progress
+  threshold       Int                 @default(1) // value needed to unlock
+  progress        Int                 @default(0) // current value
+  progressPercent Decimal             @default(0) @db.Decimal(5, 2) // computed: (progress/threshold)*100
+
+  // Status
+  isUnlocked      Boolean             @default(false)
+  unlockedAt      DateTime?
+  isHidden        Boolean             @default(false) // secret achievements
+
+  // Timestamps
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  // Relations
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, title])
+  @@index([userId])
+  @@index([category])
+  @@index([isUnlocked])
+}
+
+// ============================================================
+// WEEKLY REPORT
+// ============================================================
+
+model WeeklyReport {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+
+  // Period
+  weekStart       DateTime
+  weekEnd         DateTime
+  weekNumber      Int       // ISO week number
+
+  // Metrics
+  applicationsSent    Int       @default(0)
+  interviewsAttended Int       @default(0)
+  skillsLearned      Int       @default(0)
+  networkConnectionsAdded Int @default(0)
+  projectsCompleted  Int       @default(0)
+  roadmapStagesCompleted Int @default(0)
+
+  // Scores
+  readinessScore      Decimal?  @db.Decimal(5, 2)
+  matchScoreAverage   Decimal?  @db.Decimal(5, 2)
+  dsaProblemsSolved   Int       @default(0)
+
+  // Investment
+  hoursInvested       Decimal   @default(0) @db.Decimal(8, 2)
+  sessionsCompleted   Int       @default(0)
+  streakDays          Int       @default(0)
+
+  // Insights
+  topActivities       Json?     @default("[]") // [{activity: String, hours: Float}]
+  recommendations     Json?     @default("[]") // ["Focus on system design", ...]
+  skillsProgress      Json?     @default("[]") // [{skill: String, before: Int, after: Int}]
+
+  // Timestamps
+  createdAt           DateTime  @default(now())
+
+  // Relations
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@index([userId])
+  @@index([weekStart])
+  @@index([weekEnd])
+}
+
+// ============================================================
+// APP CONFIG (system-level, singleton-like)
+// ============================================================
+
+model AppConfig {
+  id        String   @id @default("global")
+  data      Json     @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
