@@ -29,8 +29,8 @@ export default function AchievementsPage() {
       .then((r) => r.json())
       .then((json) => {
         if (json.success) {
-          setBadges(json.data.badges);
-          setEarned(json.data.earned);
+          setBadges(json.data.badges ?? []);
+          setEarned(json.data.earned ?? 0);
           setTotal(json.data.total);
           setStreak(json.data.streak);
           setLongestStreak(json.data.longestStreak);

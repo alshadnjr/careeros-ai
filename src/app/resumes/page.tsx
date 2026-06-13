@@ -44,7 +44,7 @@ export default function ResumesPage() {
       const res = await fetch("/api/resume");
       const json = await res.json();
       if (json.success) setResumes(json.data.resumes ?? []);
-    } catch {}
+    } catch { setResumes([]); }
   }, []);
 
   React.useEffect(() => { fetchResumes().finally(() => setLoading(false)); }, [fetchResumes]);
@@ -65,7 +65,7 @@ export default function ResumesPage() {
       if (json.success) {
         setParsedData((d) => ({ ...d, [resumeName]: json.data }));
       }
-    } catch {}
+    } catch { showError("Failed to parse resume"); }
     setParsing((p) => { const c = { ...p }; delete c[resumeName]; return c; });
   };
 

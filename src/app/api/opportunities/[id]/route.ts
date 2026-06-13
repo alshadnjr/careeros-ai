@@ -40,7 +40,16 @@ export async function PATCH(
     const allowed = ["title", "description", "closingDate", "url", "location", "visaSponsorship", "stipendMin", "stipendMax", "currency", "durationMonths", "skillsRequired", "domain", "track", "region", "matchScore"];
     const updateData: Record<string, unknown> = {};
     for (const key of Object.keys(body)) {
-      if (allowed.includes(key)) updateData[key] = body[key];
+      if (!allowed.includes(key)) continue;
+      if (key === "closingDate" && typeof body[key] === "string") {
+        const parsed = new Date(body[key] as string);
+        if (isNaN(parsed.getTime())) {
+          return Response.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Invalid closingDate format" } }, { status: 400 });
+        }
+        updateData[key] = parsed;
+      } else {
+        updateData[key] = body[key];
+      }
     }
     if (Object.keys(updateData).length === 0) {
       return Response.json({ success: false, error: { code: "VALIDATION_ERROR", message: "No valid fields provided" } }, { status: 400 });

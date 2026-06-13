@@ -201,6 +201,7 @@ export const useUserStore = create<UserStore>()((set, get) => ({
       }
 
       const result = await response.json();
+      if (!result.data) throw new Error("No data in API response");
       const { summary, skillProgression } = result.data;
 
       const computedScore = Math.round(summary.readinessScore ?? 0);
@@ -258,6 +259,7 @@ export const useUserStore = create<UserStore>()((set, get) => ({
       }
 
       const result = await response.json();
+      if (!result.data) throw new Error("No data in API response");
       const user = result.data;
 
       const skills: SkillState[] = (user.skills ?? []).map(

@@ -2,14 +2,15 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthenticatedUserId, handleApiError, AuthError } from "@/lib/auth/middleware";
 
-const STATUS_TRANSITIONS = {
+const VALID_STATUSES = ["INTERESTED", "APPLIED", "TECHNICAL_INTERVIEW", "OFFER", "REJECTED", "WITHDRAWN"] as const;
+type ApplicationStatus = (typeof VALID_STATUSES)[number];
+
+const STATUS_TRANSITIONS: Partial<Record<ApplicationStatus, string[]>> = {
   APPLIED: ["appliedAt"],
   OFFER: ["offerReceivedAt"],
   REJECTED: ["rejectedAt"],
   WITHDRAWN: ["withdrawnAt"],
-} as const;
-
-type ApplicationStatus = keyof typeof STATUS_TRANSITIONS;
+};
 
 export async function PATCH(
   request: NextRequest,
@@ -25,6 +26,9 @@ export async function PATCH(
     const updateData: Record<string, unknown> = {};
     if (body.notes !== undefined) updateData.notes = body.notes;
     if (body.status) {
+      if (!VALID_STATUSES.includes(body.status)) {
+        return Response.json({ success: false, error: { code: "VALIDATION_ERROR", message: `Invalid status: ${body.status}. Must be one of: ${VALID_STATUSES.join(", ")}` } }, { status: 400 });
+      }
       updateData.status = body.status;
       const transitionFields = STATUS_TRANSITIONS[body.status];
       if (transitionFields) {

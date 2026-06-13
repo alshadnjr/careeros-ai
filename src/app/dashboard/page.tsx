@@ -83,7 +83,7 @@ export default function DashboardPage() {
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { setProfile(null); });
   }, [fetchOpportunities]);
 
   const activeOpps = opportunities.filter((o) => o.isActive);

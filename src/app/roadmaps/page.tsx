@@ -27,8 +27,8 @@ export default function RoadmapsPage() {
     try {
       const res = await fetch("/api/roadmaps");
       const json = await res.json();
-      if (json.success) setRoadmaps(json.data.roadmaps);
-    } catch {} finally { setLoading(false); }
+      if (json.success) setRoadmaps(json.data.roadmaps ?? []);
+    } catch { setRoadmaps([]); } finally { setLoading(false); }
   }, []);
 
   React.useEffect(() => { fetchRoadmaps(); }, [fetchRoadmaps]);

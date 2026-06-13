@@ -39,7 +39,7 @@ export default function CompaniesPage() {
         if (cRes.success) setCompanies(cRes.data.companies ?? cRes.data ?? []);
         if (aRes.success) setApplications(aRes.data?.applications ?? aRes.data ?? []);
       })
-      .catch(() => {})
+      .catch(() => { setCompanies([]); setApplications([]); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -100,10 +100,10 @@ export default function CompaniesPage() {
                 ) : (
                   items.map((app) => (
                     <div key={app.id} className="rounded-lg bg-muted/30 p-2.5 hover:bg-muted/50 transition-colors">
-                      <div className="text-sm font-medium truncate">{app.opportunity.title}</div>
+                      <div className="text-sm font-medium truncate">{app.opportunity?.title ?? app.id}</div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
                         <Building2 className="h-3 w-3" />
-                        <span className="truncate">{app.opportunity.company.name}</span>
+                        <span className="truncate">{app.opportunity?.company?.name ?? "Company"}</span>
                       </div>
                     </div>
                   ))
@@ -155,12 +155,12 @@ export default function CompaniesPage() {
                   <span className="truncate text-sm font-medium group-hover:text-primary transition-colors block">{c.name}</span>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                     <span>{c.industryCategory ?? c.sector ?? "General"}</span>
-                    {c._count.opportunities > 0 && (
-                      <>
-                        <span className="text-muted-foreground/40">·</span>
-                        <span className="tag tag-green shrink-0"><Briefcase className="h-3 w-3" />{c._count.opportunities}</span>
-                      </>
-                    )}
+                    {(c._count?.opportunities ?? 0) > 0 && (
+                        <>
+                          <span className="text-muted-foreground/40">·</span>
+                          <span className="tag tag-green shrink-0"><Briefcase className="h-3 w-3" />{c._count?.opportunities}</span>
+                        </>
+                      )}
                   </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 text-muted-foreground/40 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />

@@ -48,7 +48,7 @@ export default function SettingsPage() {
           });
         }
       })
-      .catch(() => {})
+      .catch(() => { setProfile(null); })
       .finally(() => setLoading(false));
   }, []);
 

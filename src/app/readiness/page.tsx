@@ -40,7 +40,7 @@ export default function ReadinessPage() {
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { setProfile(null); });
   }, []);
 
   const matches = React.useMemo(() => {

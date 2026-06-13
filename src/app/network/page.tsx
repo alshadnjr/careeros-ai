@@ -33,7 +33,7 @@ export default function NetworkPage() {
           setSuggested(json.data.suggested ?? []);
         }
       })
-      .catch(() => {})
+      .catch(() => { setConnections([]); setSuggested([]); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -149,7 +149,7 @@ export default function NetworkPage() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className={cn("tag", person.referralStatus === "PROVIDED" ? "tag-green" : person.referralStatus === "REQUESTED" ? "tag-yellow" : "tag-default")}>
-                    {person.referralStatus === "PROVIDED" ? "Referral" : person.referralStatus === "REQUESTED" ? "Pending" : person.connectionType.toLowerCase()}
+                    {person.referralStatus === "PROVIDED" ? "Referral" : person.referralStatus === "REQUESTED" ? "Pending" : (person.connectionType ?? "").toLowerCase()}
                   </span>
                 </div>
               </div>

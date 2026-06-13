@@ -117,7 +117,8 @@ export default function ApplicationsPage() {
           {/* Kanban columns */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             {activeGroups.map((group) => {
-              const cfg = PIPELINE_CONFIG.find(c => c.key === group.key)!;
+              const cfg = PIPELINE_CONFIG.find(c => c.key === group.key);
+              if (!cfg) return null;
               const Icon = cfg.icon;
               return (
                 <motion.div

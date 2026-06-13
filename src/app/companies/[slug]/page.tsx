@@ -32,7 +32,7 @@ export default function CompanyDetailPage() {
     fetch(`/api/companies/${params.slug}`)
       .then((r) => r.json())
       .then((json) => { if (json.success) setCompany(json.data); })
-      .catch(() => {})
+      .catch(() => { setCompany(null); })
       .finally(() => setLoading(false));
   }, [params.slug]);
 

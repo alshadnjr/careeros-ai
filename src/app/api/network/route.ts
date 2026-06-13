@@ -6,8 +6,9 @@ export async function GET(_request: NextRequest) {
   try {
     const userId = await getAuthenticatedUserId(_request);
 
-    const [connections, user] = await Promise.all([
+    const [connections, totalCount, user] = await Promise.all([
       db.networkConnection.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 20 }),
+      db.networkConnection.count({ where: { userId } }),
       db.user.findUnique({
         where: { id: userId },
         select: { targetCompanyIds: true, targetDomains: true },
@@ -46,7 +47,7 @@ export async function GET(_request: NextRequest) {
       data: {
         connections: connections.map(serialize),
         suggested: suggested.map(serialize),
-        totalCount: connections.length,
+        totalCount,
       },
     });
   } catch (error) {
