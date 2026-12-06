@@ -20,57 +20,57 @@
 ## Companies We Track
 
 <div align="center">
-  <a href="https://nvidia.com/careers" title="NVIDIA Careers">
+  <a href="https://www.nvidia.com/en-us/about-nvidia/careers/" title="NVIDIA Careers">
     <img src="https://cdn.simpleicons.org/nvidia/76B900" height="48" alt="NVIDIA" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://openai.com/careers" title="OpenAI Careers">
-    <img src="https://api.iconify.design/simple-icons/openai.svg?color=%23ffffff" height="48" alt="OpenAI" />
+  <a href="https://openai.com/careers/" title="OpenAI Careers">
+    <img src="https://api.iconify.design/simple-icons/openai.svg?color=%2310A37F" height="48" alt="OpenAI" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.anthropic.com/careers" title="Anthropic Careers">
-    <img src="https://cdn.simpleicons.org/anthropic/FFFFFF" height="48" alt="Anthropic" />
+    <img src="https://cdn.simpleicons.org/anthropic/D97757" height="48" alt="Anthropic" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://careers.google.com" title="Google Careers">
     <img src="https://cdn.simpleicons.org/google/4285F4" height="48" alt="Google" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://metacareers.com" title="Meta Careers">
+  <a href="https://www.metacareers.com/" title="Meta Careers">
     <img src="https://cdn.simpleicons.org/meta/0081FB" height="48" alt="Meta" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://careers.microsoft.com" title="Microsoft Careers">
+  <a href="https://careers.microsoft.com/" title="Microsoft Careers">
     <img src="https://api.iconify.design/logos/microsoft-icon.svg" height="48" alt="Microsoft" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://apple.com/jobs" title="Apple Jobs">
-    <img src="https://cdn.simpleicons.org/apple/FFFFFF" height="48" alt="Apple" />
+  <a href="https://www.apple.com/careers/" title="Apple Careers">
+    <img src="https://cdn.simpleicons.org/apple/A2AAAD" height="48" alt="Apple" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://amazon.jobs" title="Amazon Jobs">
-    <img src="https://api.iconify.design/simple-icons/amazon.svg?color=%23ff9900" height="48" alt="Amazon" />
+  <a href="https://www.amazon.jobs/" title="Amazon Jobs">
+    <img src="https://api.iconify.design/simple-icons/amazon.svg?color=%23FF9900" height="48" alt="Amazon" />
   </a>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://tesla.com/careers" title="Tesla Careers">
-    <img src="https://cdn.simpleicons.org/tesla/CC0000" height="48" alt="Tesla" />
+  <a href="https://www.tesla.com/careers" title="Tesla Careers">
+    <img src="https://cdn.simpleicons.org/tesla/E31937" height="48" alt="Tesla" />
   </a>
 </div>
 
 <p align="center">
-  <sub>Tracks internships, research roles, and fellowships across 34+ top AI labs, Big Tech, and quant firms.</sub>
+  <sub>Tracks internships, research roles, fellowships, and graduate programs across 34+ top AI labs, Big Tech, and quant firms.</sub>
 </p>
 
 ---
 
 ## What It Does
 
-- 🎯 **Opportunity Discovery & Filtering** — Search internships, graduate programs, fellowships, and research roles across 34+ seeded companies with filters for region, track, visa sponsorship, and deadline urgency.
-- 📋 **10-Stage Application Pipeline** — Track every application from `Interested` and `Applied` through `Resume Screening`, `Online Assessment`, `Technical` / `HR` / `Final` interviews, and `Offer`.
-- 📄 **Resume Upload & Skill-Gap Matching** — Upload resumes and score keyword and skill coverage against active internships based on your tracked skill proficiencies.
-- 🤖 **AI Career Coach & Readiness** — Chat with a profile-aware AI coach (powered by Groq `llama-3.3-70b-versatile` or OpenAI `gpt-4o-mini` with built-in fallback), inspect weighted readiness scores, and follow personalized learning roadmaps.
-- 🤝 **Network, Referrals & Streaks** — Manage recruiter and employee connections with referral statuses, earn achievement badges, track daily learning streaks, and jump anywhere with the `⌘K` command palette.
-- 🖥️ **Web & Desktop Support** — Runs as a Next.js App Router web app configured for Vercel deployment alongside an Electron desktop wrapper (`main.js` / `preload.js`).
+- 🔍 **Opportunity Search & Smart Matching** — Discover and filter roles across global zones (`USA`, `Japan`, `Australia`, `Germany`, `Singapore`, `Europe`, `Remote`) and tracks (`Internship`, `Research`, `Fellowship`, `Graduate`, `Open Source`, `Hackathon`) with visa sponsorship badges, deadline urgency indicators, and a `⌘K` command palette.
+- 📋 **10-Stage Application Pipeline** — Manage your entire funnel across `Interested`, `Applied`, `Resume Screening`, `Online Assessment`, `Technical Interview`, `HR Interview`, `Final Round`, `Offer`, `Rejected`, and `Withdrawn` with interview round tracking.
+- 🤖 **AI Career Coach & Resume Analyzer** — Chat with a profile-aware AI coach (via Groq `llama-3.3-70b-versatile` or OpenAI `gpt-4o-mini` with a built-in fallback), upload resumes, extract keywords, and rank internship matches by skill coverage.
+- 📊 **Readiness Score, Skills & Learning Roadmaps** — Monitor weighted internship readiness against core technical skills, track DSA problems solved and daily learning streaks, and generate multi-stage learning roadmaps.
+- 🏢 **Company Dossiers & Referral Network** — Browse company hiring stages, offer timelines, and sponsorship policies while tracking recruiter, alumni, and employee referral connections.
+- 🖥️ **Web + Desktop Experience** — Built with Next.js App Router for Vercel deployment and packaged with Electron (`main.js`, `preload.js`) for macOS desktop builds.
 
 ---
 
@@ -78,11 +78,28 @@
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Framework & UI** | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS 3.4, Framer Motion, Lucide React, `next-themes` |
+| **Frontend & UI** | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS 3.4, Framer Motion, Lucide React, `next-themes` |
 | **State & Data Fetching** | TanStack React Query v5, Zustand v5 |
-| **Database & Backend** | Prisma 5, PostgreSQL (Supabase), `@supabase/supabase-js` |
-| **AI Coach** | Groq API (`llama-3.3-70b-versatile`) / OpenAI API (`gpt-4o-mini`) |
-| **Desktop & Deployment** | Electron 33 (`electron-builder`), Vercel (`vercel.json`) |
+| **Database & Backend** | Next.js API Route Handlers, Prisma 5, PostgreSQL (Supabase), `@supabase/supabase-js` |
+| **AI Integrations** | Groq API (`llama-3.3-70b-versatile`) & OpenAI API (`gpt-4o-mini`) |
+| **Desktop & Hosting** | Electron 33 (`electron-builder`), Vercel (`vercel.json`) |
+
+---
+
+## Screenshots
+
+<div align="center">
+
+### Command Dashboard
+<img src="docs/screenshots/dashboard.png" alt="CareerOS AI Dashboard" width="90%" />
+
+### Opportunity Discovery & Match Scoring
+<img src="docs/screenshots/opportunities.png" alt="CareerOS AI Opportunities" width="90%" />
+
+### AI Career Coach
+<img src="docs/screenshots/ai-coach.png" alt="CareerOS AI Career Coach" width="90%" />
+
+</div>
 
 ---
 
@@ -96,11 +113,11 @@ cd careeros-ai
 npm install
 ```
 
-*(Running `npm install` also executes `postinstall` → `prisma generate`.)*
+*(Running `npm install` automatically triggers `postinstall` → `prisma generate`.)*
 
 ### 2. Configure environment variables
 
-Create `.env` and `.env.local` in the project root with the following variable names:
+Create `.env` and `.env.local` in the project root with the following variables:
 
 | Variable | Purpose |
 | :--- | :--- |
@@ -121,13 +138,13 @@ npx tsx prisma/seed.ts
 ### 4. Run the app
 
 ```bash
-npm run dev       # Start the Next.js development server
-npm run build     # Build the production Next.js bundle
-npm run start     # Start the production server
-npm run lint      # Run ESLint checks
-npm run electron  # Launch the Electron desktop wrapper
-npm run pack      # Package macOS desktop app via electron-builder
-npm run app:build # Build desktop installers via electron-builder
+npm run dev        # Start the Next.js development server
+npm run build      # Build the production Next.js bundle
+npm run start      # Start the production Next.js server
+npm run lint       # Run ESLint checks
+npm run electron   # Launch the Electron desktop app
+npm run pack       # Package the macOS app with electron-builder
+npm run app:build  # Build distributable desktop installers
 ```
 
 ---
